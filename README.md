@@ -52,6 +52,7 @@ For CRAN's data together with the other R Observatory sources, use [r-observator
 - `advisory_upstream`: the CVSS vector of each upstream id, with the base score and rating for CVSS 3.x vectors. `lookup_status` is `ok`, `not_in_osv`, `failed`, or `failed_kept_previous` when a failed lookup kept the last run's row.
 - `advisory_history`: one row per advisory per OSV `modified` value (key `advisory_id`, `modified`), with the day it was first seen. Never shrinks.
 - `advisory_meta`: the fetch time, the ecosystems OSV listed, and the tool versions.
+- `data_dictionary`: what each table and column means.
 
 The release also carries `manifest.json`, the raw OSV export `osv-CRAN-all.zip`, and `ADVISORY-DATA-LICENSE.txt`.
 

@@ -23,14 +23,16 @@ suppressPackageStartupMessages({
   if (length(f) == 1L && nzchar(f)) dirname(normalizePath(f)) else "scripts"
 })
 if (!exists("expand_affected", mode = "function")) {
-  for (f in c("config.R", "osv.R", "expand.R", "cvss.R", "state.R", "export.R", "io.R")) {
+  for (f in c("config.R", "osv.R", "expand.R", "cvss.R", "state.R", "export.R", "io.R",
+              "dictionary.R")) {
     source(file.path(.script_dir, f))
   }
 }
 
 iso <- function(t) format(t, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
 
-run_update <- function(io, out_dir, license_src = file.path(.script_dir, "..", LICENSE_ASSET)) {
+run_update <- function(io, out_dir, license_src = file.path(.script_dir, "..", LICENSE_ASSET),
+                       dictionary_csv = file.path(.script_dir, "..", "dictionary.csv")) {
   dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
   now <- io$now()
   today <- format(now, "%Y-%m-%d", tz = "UTC")
@@ -95,11 +97,12 @@ run_update <- function(io, out_dir, license_src = file.path(.script_dir, "..", L
     advisory_history = history,
     advisory_meta = meta_df(iso(now), listed, if (nrow(adv)) max(adv$modified, na.rm = TRUE) else NA))
   export_db(file.path(out_dir, DB_FILENAME), tables)
+  described <- add_dictionary(file.path(out_dir, DB_FILENAME), dictionary_csv, prev_tables$data_dictionary)
   file.copy(license_src, file.path(out_dir, LICENSE_ASSET), overwrite = TRUE)
   manifest <- list(
     generated_at = iso(now), cold_start = identical(prev$status, "cold_start"),
     ecosystems_listed = I(listed), ecosystems_fetched = I(fetch),
-    tables = lapply(tables, nrow),
+    tables = c(lapply(tables, nrow), data_dictionary = described),
     history_earliest = if (nrow(history)) min(history$first_seen) else NA,
     counts = list(advisories_parsed = parsed_n, versions_read = nrow(versions),
                   affected_in_tarballs = affected_in_tarballs,

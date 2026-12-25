@@ -50,7 +50,24 @@ read_prev_tables <- function(path) {
   on.exit(DBI::dbDisconnect(con), add = TRUE)
   get <- function(t) if (DBI::dbExistsTable(con, t)) DBI::dbReadTable(con, t) else NULL
   list(advisories = get("advisories"), advisory_history = get("advisory_history"),
-       advisory_upstream = get("advisory_upstream"))
+       advisory_upstream = get("advisory_upstream"), data_dictionary = get("data_dictionary"))
+}
+
+#' Write data_dictionary, what each table and column means, into the database at
+#' path. A dictionary that cannot be read is a warning and the previous release's
+#' rows (prev, NULL when it has none) go in instead. Returns the rows written.
+add_dictionary <- function(path, dictionary_csv, prev = NULL) {
+  con <- DBI::dbConnect(RSQLite::SQLite(), path)
+  on.exit(DBI::dbDisconnect(con), add = TRUE)
+  write <- function(rows) {
+    write_dictionary(con, rows)
+    nrow(rows)
+  }
+  tryCatch(write(read_dictionary(dictionary_csv)), error = function(e) {
+    cat("::warning::data_dictionary not written: ", conditionMessage(e), "\n", sep = "")
+    if (is.null(prev)) return(0L)
+    tryCatch(write(prev), error = function(e) 0L)
+  })
 }
 
 meta_df <- function(fetched_at, listed, osv_modified_max) {
