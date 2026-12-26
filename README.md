@@ -70,7 +70,7 @@ A withdrawn advisory has no affected versions. An advisory OSV no longer lists (
 
 ## Updates
 
-A run starts every day at 06:00 UTC and replaces the files on `current` a few minutes later. To see how fresh the data is, read `generated_at` in [manifest.json](https://github.com/r-observatory/osv-advisories/releases/download/current/manifest.json), which also gives the sha256 of the database.
+A run starts every day at 06:00 UTC and replaces the files on `current` a few minutes later. To see how fresh the data is, read `generated_at` in [manifest.json](https://github.com/r-observatory/osv-advisories/releases/download/current/manifest.json), which also gives the number of rows in each table.
 
 ## When a run publishes nothing
 
