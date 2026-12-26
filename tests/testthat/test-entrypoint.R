@@ -5,6 +5,8 @@ test_that("the entrypoint runs with the workflow's arguments and working directo
   work <- withr::local_tempdir()
   file.copy(file.path(root, "scripts"), work, recursive = TRUE)
   file.copy(file.path(root, LICENSE_ASSET), work)
+  writeLines(c('"table_name","column_name","description","unit","null_means","source"',
+               '"advisories","","One row per advisory.","","",""'), file.path(work, "dictionary.csv"))
   io_file <- file.path(work, "test-io.R")
   writeLines(c(
     sprintf('ZIP <- "%s"', normalizePath(fixture_zip())),
@@ -22,4 +24,5 @@ test_that("the entrypoint runs with the workflow's arguments and working directo
   expect_true(any(grepl("^advisories 14", out)))
   expect_setequal(list.files(file.path(work, "out")),
                   c(DB_FILENAME, "manifest.json", "osv-CRAN-all.zip", LICENSE_ASSET))
+  expect_equal(read_table(file.path(work, "out"), "data_dictionary")$description, "One row per advisory.")
 })

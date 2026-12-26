@@ -52,6 +52,7 @@ For CRAN's data together with the other R Observatory sources, use [r-observator
 - `advisory_upstream`: the CVSS vector of each upstream id, with the base score and rating for CVSS 3.x vectors. `lookup_status` is `ok`, `not_in_osv`, `failed`, or `failed_kept_previous` when a failed lookup kept the last run's row.
 - `advisory_history`: one row per advisory per OSV `modified` value (key `advisory_id`, `modified`), with the day it was first seen. Never shrinks.
 - `advisory_meta`: the fetch time, the ecosystems OSV listed, and the tool versions.
+- `data_dictionary`: what each table and column means.
 
 The release also carries `manifest.json`, the raw OSV export `osv-CRAN-all.zip`, and `ADVISORY-DATA-LICENSE.txt`.
 
@@ -69,7 +70,7 @@ A withdrawn advisory has no affected versions. An advisory OSV no longer lists (
 
 ## Updates
 
-A run starts every day at 06:00 UTC and replaces the files on `current` a few minutes later. To see how fresh the data is, read `generated_at` in [manifest.json](https://github.com/r-observatory/osv-advisories/releases/download/current/manifest.json), which also gives the sha256 of the database.
+A run starts every day at 06:00 UTC and replaces the files on `current` a few minutes later. To see how fresh the data is, read `generated_at` in [manifest.json](https://github.com/r-observatory/osv-advisories/releases/download/current/manifest.json), which also gives the number of rows in each table.
 
 ## When a run publishes nothing
 

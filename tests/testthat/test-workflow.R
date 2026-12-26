@@ -50,3 +50,16 @@ test_that("the output is kept as an artifact between the build and the publish",
   expect_match(block, "path: out/", fixed = TRUE)
   expect_match(block, "retention-days: 30", fixed = TRUE)
 })
+
+test_that("a missing description fails a pull request and not the daily run", {
+  daily <- .update_yml()
+  suite <- grep("run: Rscript tests/testthat.R", daily, fixed = TRUE)
+  expect_length(suite, 1L)
+  step <- max(grep("- name: Run unit tests", daily, fixed = TRUE))
+  expect_match(paste(daily[step:suite], collapse = "\n"), 'SKIP_DICTIONARY_TEST: "true"', fixed = TRUE)
+
+  pr <- readLines(testthat::test_path("..", "..", ".github", "workflows", "test.yml"))
+  expect_true(any(grepl("pull_request:", pr, fixed = TRUE)))
+  expect_true(any(grepl("run: Rscript tests/testthat.R", pr, fixed = TRUE)))
+  expect_false(any(grepl("SKIP_DICTIONARY_TEST:", pr, fixed = TRUE)))
+})
